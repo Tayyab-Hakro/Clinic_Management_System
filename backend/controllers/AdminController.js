@@ -8,10 +8,19 @@ export const adminLogin = async(req, res) => {
       email === process.env.Admin_email &&
       password === process.env.Admin_Password
     ) {
-      const token = await jwt.sign("token", process.env.ADMIN_SECRETKEY)
-      return Successhanlder(res, "Admin login successful" , token);
+      const token = await jwt.sign({email}, process.env.ADMIN_SECRETKEY)
+      console.log(token)
+       return res.status(200).json({
+        success: true,
+        message: 'Admin login successful',
+        token,
+      });
     } else {
-      return Errorhanlder()
+       return res.status(200).json({
+        success: true,
+        message: 'Admin login successful',
+        token,
+      });
     }
   } catch (error) {
     console.error("Admin login error:", error);
@@ -21,3 +30,4 @@ export const adminLogin = async(req, res) => {
     });
   }
 };
+
