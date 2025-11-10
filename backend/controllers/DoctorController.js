@@ -1,14 +1,15 @@
 import DoctorModel from "../models/DoctorSchema.js";
 import bcrypt from "bcryptjs";
 import jwt from "jsonwebtoken";
+import StaffModel from "../models/StaffSchema.js";
 
 // ➤ Register Doctor
 export const AddDoctor = async (req, res) => {
   try {
-    const { fullname, email, password, phonenumber, gender, Salary, speciality } = req.body;
+    const { fullname, email, password, phonenumber, gender, Salary, speciality , timeSlots} = req.body;
 
     // ✅ Proper validation check
-    if (!fullname || !email || !password || !phonenumber || !gender || !Salary || !speciality) {
+    if (!fullname || !email || !password || !phonenumber || !gender || !Salary || !speciality || !timeSlots) {
       return res.status(400).json({ success: false, message: "Please fill all the fields" });
     }
 
@@ -34,6 +35,7 @@ export const AddDoctor = async (req, res) => {
       gender,
       Salary,
       speciality,
+      timeSlots : timeSlots && timeSlots.length > 0 ? timeSlots: "undefined"
     });
 
     await doctor.save();
@@ -79,7 +81,7 @@ export const DoctorLogin = async (req, res) => {
     // ✅ Generate token
     const token = jwt.sign(
       { id: doctor._id, email: doctor.email },
-      process.env.JWT_SECRET_KEY,
+      process.env.DOCTOR_SECRET_KEY,
       { expiresIn: "1d" }
     );
 
@@ -102,12 +104,15 @@ export const DoctorLogin = async (req, res) => {
 export const AllDoctorData = async (req, res) => {
   try {
     const getdata = await DoctorModel.find();
+    const allstaff = await StaffModel.find();
 
-    if ( getdata.length > 0) {
+
+    if ( getdata.length > 0 && allstaff.length > 0) {
       return res.status(200).json({
         success: true,
         message: "Data fetched successfully",
         data: getdata,
+        staff:allstaff
       });
     } else {
       return res.status(404).json({
